@@ -23,6 +23,7 @@ header span{color:var(--mut);font-size:12px;flex:1;white-space:nowrap;overflow:h
 nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line);scrollbar-width:none;background:var(--bg)}
 nav.scroll a{flex:none;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:999px}
 nav.scroll a:active{background:#2e423912}
+#intro{background:var(--bg);padding:26px 18px 18px;max-width:none}#intro p{margin:0 0 22px;font-size:clamp(17px,2.4vw,21px);line-height:1.45;color:var(--ink);max-width:760px}.ihead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-top:16px;border-top:1px solid var(--line)}.ihead b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}.ihead span{font-size:13px;color:var(--mut)}#stage{border-top:1px solid var(--line)}
 #stage{position:relative;height:min(62svh,640px);background:radial-gradient(120% 80% at 50% 10%,#fbfaf6,#e6e1d4)}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #hint{position:absolute;left:16px;top:14px;font-size:13px;color:var(--mut);pointer-events:none}
@@ -94,7 +95,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 <div id="topbar"><header><b>The Commons</b><span>Jl. L.L.R.E. Martadinata 125, Cihapit, Bandung</span></header>
 <nav class="scroll"><a href="#stage">3D model</a><a href="#galeri">Renders</a><a href="#material">Materials</a><a href="#konsep">Concept</a><a href="#gambar">Drawings</a><a href="#data">Data</a></nav></div>
 
-<section id="hero"><img src="img/d_cover.webp" alt="The Commons, dusk perspective" data-z><div><p>A 16-storey mixed-use building with two basements: a public podium, a 4-star hotel and serviced apartments.</p></div></section>
+<section id="hero"><img src="img/d_cover.webp" alt="The Commons, dusk perspective" data-z></section>
+<div id="intro"><p>A 16-storey mixed-use building with two basements: a public podium, a 4-star hotel and serviced apartments.</p><div class="ihead"><b>3D model</b><span>Drag to rotate, pinch to zoom</span></div></div>
 <div id="stage" aria-label="3D model of the building">
   <canvas id="c"></canvas>
   <div id="load">Loading model 0%</div>
