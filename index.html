@@ -261,7 +261,8 @@ const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPrefe
 rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.localClippingEnabled=true;rd.outputColorSpace=THREE.SRGBColorSpace;rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=.88;
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,0.5,2000);
 cam.position.set(148.86,15.33,-87.9);
-const ctl=new OrbitControls(cam,cv);ctl.target.set(1.06,28.53,1.0);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI;ctl.enablePan=true;ctl.screenSpacePanning=true;ctl.minDistance=2;ctl.maxDistance=400;
+function mkCtl(){const c=new OrbitControls(cam,cv);c.target.set(1.06,28.53,1.0);c.enableDamping=true;c.maxPolarAngle=Math.PI;c.enablePan=true;c.screenSpacePanning=true;c.minDistance=2;c.maxDistance=400;return c}
+let ctl=mkCtl();
 const hemi=new THREE.HemisphereLight(0xdfe9ff,0xd6d0c2,1.1),sun=new THREE.DirectionalLight(0xffefd8,2.2);sun.position.set(60,120,40);sc.add(hemi,sun,sun.target);sun.target.position.set(8.2,0,0.4);
 const pmrem=new THREE.PMREMGenerator(rd);let envTex=null;hemi.intensity=.35;
 const mkSky=()=>{const k=new Sky();k.scale.setScalar(1500);const u=k.material.uniforms;u.turbidity.value=2;u.rayleigh.value=3.4;u.mieCoefficient.value=.003;u.mieDirectionalG.value=.82;
@@ -680,7 +681,12 @@ window.TC.onSelect=(f)=>{
 };
 let aim=null;
 const HOME_P=new THREE.Vector3(148.86,15.33,-87.9),HOME_T=new THREE.Vector3(1.06,28.53,1.0);let RZ=null;
-document.getElementById('rst').onclick=()=>{aim=null;if(matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(HOME_P);ctl.target.copy(HOME_T);return}RZ={k:0,p:cam.position.clone(),t:ctl.target.clone()}};
+function resetView(){RZ=null;aim=null;try{ctl.dispose()}catch(e){}ctl=mkCtl();ctl.addEventListener('start',()=>{RZ=null});
+  cam.up.set(0,1,0);cam.position.copy(HOME_P);ctl.target.copy(HOME_T);cam.lookAt(HOME_T);ctl.update();goodCam.copy(HOME_P);goodTgt.copy(HOME_T);goodSet=true;
+  try{selId=null;clip.constant=1e4;overlay(null)}catch(e){console.warn(e)}
+  try{const hr=document.getElementById('hr');hr.value=hr.defaultValue;const t=new Date(Date.now()+TZ*36e5);document.getElementById('dt').value=t.toISOString().slice(0,10);setShadow(true);setDusk(true)}catch(e){console.warn(e)}
+  rd.setAnimationLoop(LOOP);kick=120}
+document.getElementById('rst').onclick=resetView;
 ctl.addEventListener('start',()=>{RZ=null});
 
 let dusk=false;
@@ -719,7 +725,8 @@ function sunAt(){const ds=document.getElementById('dt').value||new Date().toISOS
 function setShadow(on){shadowOn=on;sun.castShadow=on;document.getElementById('shd').textContent=on?'No shadows':'Shadows';document.getElementById('sunbar').hidden=!on;if(on&&night)document.getElementById('sun').click();sunAt()}
 document.getElementById('shd').onclick=()=>setShadow(!shadowOn);setShadow(true);document.getElementById('hr').oninput=sunAt;document.getElementById('dt').oninput=sunAt;
 {const t=new Date(Date.now()+TZ*36e5);document.getElementById('dt').value=t.toISOString().slice(0,10)}sunAt();
-rd.setAnimationLoop(()=>{if(RZ){RZ.k=Math.min(1,RZ.k+.035);const e=RZ.k<.5?4*RZ.k**3:1-(-2*RZ.k+2)**3/2;cam.position.lerpVectors(RZ.p,HOME_P,e);ctl.target.lerpVectors(RZ.t,HOME_T,e);if(RZ.k>=1)RZ=null}if(aim!==null){ctl.target.y+=(aim-ctl.target.y)*.12;if(Math.abs(aim-ctl.target.y)<.05)aim=null}ctl.update();camGuard();cam.updateMatrixWorld();const cm=cam.matrixWorld.elements;let mv=false;for(let i=0;i<16;i++)if(Math.abs(cm[i]-lastCam[i])>1e-6){mv=true;break}if(mv){lastCam.set(cm);kick=Math.max(kick,2)}if(LIFE){const tn=performance.now();LIFE.step(Math.min(.1,(tn-(LIFE.t0||tn))/1000));LIFE.t0=tn;kick=Math.max(kick,1)}if(kick>0||night){kick--;WT.value=performance.now()/1000;gtao.enabled=!night;bloom.enabled=night||dusk;composer.render()}});
+function LOOP(){try{if(RZ){RZ.k=Math.min(1,RZ.k+.035);const e=RZ.k<.5?4*RZ.k**3:1-(-2*RZ.k+2)**3/2;cam.position.lerpVectors(RZ.p,HOME_P,e);ctl.target.lerpVectors(RZ.t,HOME_T,e);if(RZ.k>=1)RZ=null}if(aim!==null){ctl.target.y+=(aim-ctl.target.y)*.12;if(Math.abs(aim-ctl.target.y)<.05)aim=null}ctl.update();camGuard();cam.updateMatrixWorld();const cm=cam.matrixWorld.elements;let mv=false;for(let i=0;i<16;i++)if(Math.abs(cm[i]-lastCam[i])>1e-6){mv=true;break}if(mv){lastCam.set(cm);kick=Math.max(kick,2)}if(LIFE){const tn=performance.now();LIFE.step(Math.min(.1,(tn-(LIFE.t0||tn))/1000));LIFE.t0=tn;kick=Math.max(kick,1)}if(kick>0||night){kick--;WT.value=performance.now()/1000;gtao.enabled=!night;bloom.enabled=night||dusk;composer.render()}}catch(err){console.warn(err);kick=Math.max(kick,1)}}
+rd.setAnimationLoop(LOOP);
 let kick=120;
 
 const lastCam=new Float64Array(16);['pointerdown','pointermove','wheel','input','click','keydown'].forEach(t=>addEventListener(t,()=>{kick=Math.max(kick,40)},{passive:true}));setInterval(()=>{kick=Math.max(kick,1)},700);
