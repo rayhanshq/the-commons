@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=Marcellus&display=swap" rel="stylesheet">
 <style>:root{color-scheme:light;--bg:#f4f1eb;--bg2:#ffffff;--line:#ddd7ca;--ink:#2e4239;--mut:#4d5c54;--red:#b03a33;--sage:#8ba281;--tan:#c29672;--wood:#b03a33;--hd:Optima,"Optima Nova",Marcellus,"Times New Roman",serif;--num:"Cormorant Garamond",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);counter-reset:sec}
 h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.08;margin:0;color:var(--ink)}
 h2{font-size:clamp(28px,7vw,44px);text-transform:uppercase;letter-spacing:.06em}
@@ -17,7 +17,7 @@ h2::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);displ
 p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--red)}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:baseline;gap:14px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#topbar{position:sticky;top:0;z-index:20}header{display:flex;align-items:baseline;gap:14px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 header b{font:700 17px/1 var(--hd);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
 header span{color:var(--mut);font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line);scrollbar-width:none;background:var(--bg)}
@@ -91,8 +91,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 </style>
 </head>
 <body>
-<header><b>The Commons</b><span>Jl. L.L.R.E. Martadinata 125, Cihapit, Bandung</span></header>
-<nav class="scroll"><a href="#stage">3D model</a><a href="#galeri">Renders</a><a href="#material">Materials</a><a href="#konsep">Concept</a><a href="#gambar">Drawings</a><a href="#data">Data</a></nav>
+<div id="topbar"><header><b>The Commons</b><span>Jl. L.L.R.E. Martadinata 125, Cihapit, Bandung</span></header>
+<nav class="scroll"><a href="#stage">3D model</a><a href="#galeri">Renders</a><a href="#material">Materials</a><a href="#konsep">Concept</a><a href="#gambar">Drawings</a><a href="#data">Data</a></nav></div>
 
 <section id="hero"><img src="img/d_cover.webp" alt="The Commons, dusk perspective" data-z><div><p>A 16-storey mixed-use building with two basements: a public podium, a 4-star hotel and serviced apartments.</p></div></section>
 <div id="stage" aria-label="3D model of the building">
@@ -138,7 +138,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
   <div class="big"><div><b>60%</b><span>Building coverage, KDB (max 70%)</span></div><div><b>2.8</b><span>Floor area ratio, KLB (max 2.8)</span></div><div><b>64</b><span>hotel rooms</span></div><div><b>33</b><span>apartment units</span></div><div><b>82</b><span>car parking spaces</span></div></div>
 </section>
 
-<footer>Studio PA 4090 · Muhammad Rayhan Shadiq<br><span style="font-size:10px;letter-spacing:.04em;text-transform:none;opacity:.7">Car models: Car Concept by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0; Ferrari 458 Italia by vicent091036. Basemap imagery © Google</span></footer>
+<footer>Muhammad Rayhan Shadiq</footer>
 
 <div id="zoom" role="dialog" aria-label="Enlarged image"><button class="x" id="zx">Close</button><img id="zi" alt=""><div class="zt">Pinch or scroll to zoom, drag to pan</div></div>
 
