@@ -432,7 +432,9 @@ function bedsNew(scn){let hid=0;scn.traverse(n=>{if(n.isMesh){let p=n,hit=false;
 const IG=(()=>{const g=INGRID,N=g.NX*g.NZ*g.NY,b=new Uint8Array(N);let p=0,v=0;for(const r of g.r){if(v)b.fill(1,p,p+r);p+=r;v^=1}g.b=b;return g})();
 function insideB(x,y,z){const i=Math.floor(x-IG.X0),k=Math.floor(z-IG.Z0),j=Math.floor(y-IG.Y0);if(i<0||k<0||j<0||i>=IG.NX||k>=IG.NZ||j>=IG.NY)return false;return IG.b[(j*IG.NZ+k)*IG.NX+i]===1}
 const goodCam=new THREE.Vector3(),goodTgt=new THREE.Vector3();let goodSet=false;const _lp=new THREE.Vector3();
-function camGuard(){_lp.copy(cam.position).sub(root.position);const bad=cam.position.y<1.4||(mode==='glb'&&insideB(_lp.x,_lp.y,_lp.z));
+const BBX=[-70,7,-15,-10,81,50],MIND=50,_cp=new THREE.Vector3();
+function keepOff(){if(mode!=='glb')return;const o=root.position,p=cam.position;const lx=p.x-o.x,ly=p.y-o.y,lz=p.z-o.z;const cx=Math.min(Math.max(lx,BBX[0]),BBX[3]),cy=Math.min(Math.max(ly,BBX[1]),BBX[4]),cz=Math.min(Math.max(lz,BBX[2]),BBX[5]);let dx=lx-cx,dy=ly-cy,dz=lz-cz,d=Math.hypot(dx,dy,dz);if(d>=MIND)return;if(d<1e-3){dx=p.x-ctl.target.x;dy=p.y-ctl.target.y;dz=p.z-ctl.target.z;d=Math.hypot(dx,dy,dz)||1}_cp.set(o.x+cx+dx/d*MIND,o.y+cy+dy/d*MIND,o.z+cz+dz/d*MIND);p.copy(_cp);cam.lookAt(ctl.target)}
+function camGuard(){keepOff();_lp.copy(cam.position).sub(root.position);const bad=cam.position.y<1.4||(mode==='glb'&&insideB(_lp.x,_lp.y,_lp.z));
   if(bad&&goodSet){cam.position.copy(goodCam);ctl.target.copy(goodTgt);cam.lookAt(ctl.target)}else if(!bad){goodCam.copy(cam.position);goodTgt.copy(ctl.target);goodSet=true}}
 // ---- Cihapit map ground ----
 const GHZ={value:new THREE.Color(.70,.78,.86)};let GROUND=null;
