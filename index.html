@@ -686,7 +686,7 @@ const HOME_P=new THREE.Vector3(148.86,15.33,-87.9),HOME_T=new THREE.Vector3(1.06
 function resetView(){const p0=cam.position.clone(),t0=ctl.target.clone();RZ=null;aim=null;try{ctl.dispose()}catch(e){}ctl=mkCtl();ctl.addEventListener('start',()=>{RZ=null;document.getElementById('rst').classList.remove('busy')});
   cam.up.set(0,1,0);goodCam.copy(HOME_P);goodTgt.copy(HOME_T);goodSet=true;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||p0.distanceTo(HOME_P)<.5){cam.position.copy(HOME_P);ctl.target.copy(HOME_T);cam.lookAt(HOME_T);ctl.update()}else{cam.position.copy(p0);ctl.target.copy(t0);RZ={k:0,p:p0,t:t0};document.getElementById('rst').classList.add('busy')}
   try{selId=null;clip.constant=1e4;overlay(null)}catch(e){console.warn(e)}
-  try{const hr=document.getElementById('hr');hr.value=hr.defaultValue;const t=new Date(Date.now()+TZ*36e5);document.getElementById('dt').value=t.toISOString().slice(0,10);setShadow(true);setDusk(true)}catch(e){console.warn(e)}
+  try{const hr=document.getElementById('hr');hr.value=hr.defaultValue;document.getElementById('dt').value='2026-08-26';setShadow(true);setDusk(true)}catch(e){console.warn(e)}
   rd.setAnimationLoop(LOOP);kick=120}
 document.getElementById('rst').onclick=resetView;
 ctl.addEventListener('start',()=>{RZ=null;document.getElementById('rst').classList.remove('busy')});
@@ -726,7 +726,7 @@ function sunAt(){const ds=document.getElementById('dt').value||new Date().toISOS
   const hh=Math.floor(h),mm=Math.round((h-hh)*60);document.getElementById('hrv').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');duskAdj()}
 function setShadow(on){shadowOn=on;sun.castShadow=on;document.getElementById('shd').textContent=on?'No shadows':'Shadows';document.getElementById('sunbar').hidden=!on;if(on&&night)document.getElementById('sun').click();sunAt()}
 document.getElementById('shd').onclick=()=>setShadow(!shadowOn);setShadow(true);document.getElementById('hr').oninput=sunAt;document.getElementById('dt').oninput=sunAt;
-{const t=new Date(Date.now()+TZ*36e5);document.getElementById('dt').value=t.toISOString().slice(0,10)}sunAt();
+document.getElementById('dt').value='2026-08-26';sunAt();
 function LOOP(){try{if(RZ){RZ.k=Math.min(1,RZ.k+.016);const e=RZ.k<.5?4*RZ.k**3:1-(-2*RZ.k+2)**3/2;cam.position.lerpVectors(RZ.p,HOME_P,e);cam.position.y+=Math.sin(Math.PI*e)*Math.min(25,RZ.p.distanceTo(HOME_P)*.15);ctl.target.lerpVectors(RZ.t,HOME_T,e);kick=Math.max(kick,2);if(RZ.k>=1){RZ=null;document.getElementById('rst').classList.remove('busy')}}if(aim!==null){ctl.target.y+=(aim-ctl.target.y)*.12;if(Math.abs(aim-ctl.target.y)<.05)aim=null}ctl.update();camGuard();cam.updateMatrixWorld();const cm=cam.matrixWorld.elements;let mv=false;for(let i=0;i<16;i++)if(Math.abs(cm[i]-lastCam[i])>1e-6){mv=true;break}if(mv){lastCam.set(cm);kick=Math.max(kick,2)}if(LIFE){const tn=performance.now();LIFE.step(Math.min(.1,(tn-(LIFE.t0||tn))/1000));LIFE.t0=tn;kick=Math.max(kick,1)}if(kick>0||night){kick--;WT.value=performance.now()/1000;gtao.enabled=!night;bloom.enabled=night||dusk;composer.render()}}catch(err){console.warn(err);kick=Math.max(kick,1)}}
 rd.setAnimationLoop(LOOP);
 let kick=120;
