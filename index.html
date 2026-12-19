@@ -208,7 +208,7 @@ const M=[['m_sirip','WPC fins','Vertical WPC (wood plastic composite) fins, 350Ã
 window.TC={F,R};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const im=k=>'img/'+k+'.webp';
-$('#rgal').innerHTML=Object.entries(R).map(([k,v])=>`<figure><img loading="lazy" src="${im(k)}" alt="${esc(v)}" data-z><figcaption>${esc(v)}</figcaption></figure>`).join('');
+$('#rgal').innerHTML=Object.entries(R).map(([k,v])=>`<figure><img loading="lazy" src="${im(k)}" alt="${esc(v)}" data-z data-hd="img/hd/${k}.webp"><figcaption>${esc(v)}</figcaption></figure>`).join('');
 $('#kgrid').innerHTML=K.map(([k,v])=>`<div class="card"><img loading="lazy" src="${im(k)}" alt="${esc(v)}" data-z><p>${esc(v)}</p></div>`).join('');
 $('#dgrid').innerHTML=D.map(([k,v])=>`<div class="card"><img loading="lazy" src="${im(k)}" alt="${esc(v)}" data-z><p>${esc(v)}</p></div>`).join('');
 $('#mats').innerHTML=M.map(([c,a,b])=>`<div><img src="${im(c)}" alt="" loading="lazy"><span>${esc(a)}<small>${esc(b)}</small></span></div>`).join('');
@@ -220,9 +220,9 @@ const ap=()=>ZI.style.transform=`translate(${x}px,${y}px) scale(${s})`;
 const fitOf=im=>{const w=innerWidth,h=innerHeight,iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(w/iw,h/ih);return[(w-iw*k)/2,(h-ih*k)/2,k]};
 function fit(){[x,y,s]=fitOf(ZI);FS=s;ap()}
 let ROT=null,LIST=[],LI=0,FS=1,SW=null,busy=false;const EASE='transform .38s cubic-bezier(.22,.8,.24,1)';
-function srcFor(t,cb){if(!/d_potP/.test(t.src))return cb(t.src);if(ROT)return cb(ROT);const im2=new Image();im2.onload=()=>{const c=document.createElement('canvas');c.width=im2.naturalHeight;c.height=im2.naturalWidth;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(im2,0,0);c.toBlob(b=>{ROT=URL.createObjectURL(b);cb(ROT)},'image/png')};im2.src=t.src}
+function srcFor(t,cb){if(!/d_potP/.test(t.src))return cb(t.dataset.hd||t.src);if(ROT)return cb(ROT);const im2=new Image();im2.onload=()=>{const c=document.createElement('canvas');c.width=im2.naturalHeight;c.height=im2.naturalWidth;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(im2,0,0);c.toBlob(b=>{ROT=URL.createObjectURL(b);cb(ROT)},'image/png')};im2.src=t.src}
 const cnt=()=>{const z=Z.querySelector('.zt');z.textContent=LIST.length>1?`${LI+1} / ${LIST.length} Â· Swipe for next, pinch to zoom`:'Pinch or scroll to zoom, drag to pan'};
-function pre(){if(LIST.length<2)return;[1,-1].forEach(d=>{const t=LIST[(LI+d+LIST.length)%LIST.length];if(!/d_potP/.test(t.src)){const im=new Image();im.src=t.src}})}
+function pre(){if(LIST.length<2)return;[1,-1].forEach(d=>{const t=LIST[(LI+d+LIST.length)%LIST.length];if(!/d_potP/.test(t.src)){const im=new Image();im.src=t.dataset.hd||t.src}})}
 function show(t){ZI.alt=t.alt;ZI.style.transition='none';ZI.style.display='block';ZB.style.display='none';srcFor(t,u=>{ZI.onload=fit;ZI.src=u;if(ZI.complete&&ZI.naturalWidth)fit()});cnt();pre()}
 function nav(d){if(LIST.length<2||busy)return;busy=true;LI=(LI+d+LIST.length)%LIST.length;const t=LIST[LI];cnt();
   srcFor(t,u=>{const go=()=>{ZB.onload=null;const[bx,by,bk]=fitOf(ZB),W=innerWidth;ZB.alt=t.alt;
