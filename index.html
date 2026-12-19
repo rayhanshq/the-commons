@@ -78,7 +78,7 @@ footer{padding:30px 16px 44px;color:#f4f1eb;font-size:12px;letter-spacing:.1em;t
 #zoom{position:fixed;inset:0;z-index:50;background:#111;display:none;touch-action:none}
 #zoom.on{display:block}
 #zoom .zn{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.18);color:#fff;font:400 30px/1 system-ui,sans-serif;padding:0 0 4px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}#zoom.multi .zn{display:block}#zp{left:10px}#zn{right:10px}
-#zoom img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+#zoom img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;backface-visibility:hidden;max-width:none;user-select:none;-webkit-user-drag:none}
 #zoom .x{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:2;border:0;border-radius:999px;background:#f4f1eb;color:var(--ink);font-weight:700;padding:10px 18px;min-height:44px}
 #zoom .zt{position:absolute;left:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:2;color:#ddd;font-size:13px;background:#0008;padding:6px 10px;border-radius:8px}
 button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -180,7 +180,7 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
 
 <footer><div class="fcred"><div><small>Subject</small><p>AR4090<br>Architectural Design Studio V<br>Semester VII · 2026/2027</p></div><div><small>Title</small><p>Issue-based mixed-use building design on Riau site<br>Stream: Social, Economic, and Cultural</p></div></div><div class="fname">Muhammad Rayhan Shadiq</div></footer>
 
-<div id="zoom" role="dialog" aria-label="Enlarged image"><button class="x" id="zx">Close</button><button class="zn" id="zp" aria-label="Previous image">&#8249;</button><button class="zn" id="zn" aria-label="Next image">&#8250;</button><img id="zi" alt=""><div class="zt">Pinch or scroll to zoom, drag to pan</div></div>
+<div id="zoom" role="dialog" aria-label="Enlarged image"><button class="x" id="zx">Close</button><button class="zn" id="zp" aria-label="Previous image">&#8249;</button><button class="zn" id="zn" aria-label="Next image">&#8250;</button><img id="zi" alt=""><img id="zi2" alt="" style="display:none"><div class="zt">Pinch or scroll to zoom, drag to pan</div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
@@ -215,24 +215,32 @@ $('#mats').innerHTML=M.map(([c,a,b])=>`<div><img src="${im(c)}" alt="" loading="
 document.querySelectorAll('.navbtn button').forEach(b=>b.onclick=()=>{const g=$('#'+b.dataset.g);g.scrollBy({left:g.clientWidth*.8*b.dataset.d,behavior:'smooth'})});
 window.TC.show=()=>{};
 // zoom viewer
-const Z=$('#zoom'),ZI=$('#zi');let s=1,x=0,y=0,P=new Map(),d0=0,s0=1;
+const Z=$('#zoom');let ZI=$('#zi'),ZB=$('#zi2'),s=1,x=0,y=0,P=new Map(),d0=0,s0=1;
 const ap=()=>ZI.style.transform=`translate(${x}px,${y}px) scale(${s})`;
-function fit(){const w=innerWidth,h=innerHeight,iw=ZI.naturalWidth,ih=ZI.naturalHeight;s=Math.min(w/iw,h/ih);x=(w-iw*s)/2;y=(h-ih*s)/2;FS=s;ap()}
-let ROT=null,LIST=[],LI=0,FS=1,SW=null;
-function show(t){ZI.alt=t.alt;
-  if(/d_potP/.test(t.src)){const go=u=>{ZI.onload=fit;ZI.src=u;if(ZI.complete&&ZI.naturalWidth)fit()};if(ROT)return go(ROT);const im2=new Image();im2.onload=()=>{const c=document.createElement('canvas');c.width=im2.naturalHeight;c.height=im2.naturalWidth;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(im2,0,0);c.toBlob(b=>{ROT=URL.createObjectURL(b);go(ROT)},'image/png')};im2.src=t.src;return}
-  ZI.onload=fit;ZI.src=t.src;if(ZI.complete&&ZI.naturalWidth)fit()}
-function nav(d){if(LIST.length<2)return;LI=(LI+d+LIST.length)%LIST.length;show(LIST[LI])}
+const fitOf=im=>{const w=innerWidth,h=innerHeight,iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(w/iw,h/ih);return[(w-iw*k)/2,(h-ih*k)/2,k]};
+function fit(){[x,y,s]=fitOf(ZI);FS=s;ap()}
+let ROT=null,LIST=[],LI=0,FS=1,SW=null,busy=false;const EASE='transform .38s cubic-bezier(.22,.8,.24,1)';
+function srcFor(t,cb){if(!/d_potP/.test(t.src))return cb(t.src);if(ROT)return cb(ROT);const im2=new Image();im2.onload=()=>{const c=document.createElement('canvas');c.width=im2.naturalHeight;c.height=im2.naturalWidth;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(im2,0,0);c.toBlob(b=>{ROT=URL.createObjectURL(b);cb(ROT)},'image/png')};im2.src=t.src}
+const cnt=()=>{const z=Z.querySelector('.zt');z.textContent=LIST.length>1?`${LI+1} / ${LIST.length} · Swipe for next, pinch to zoom`:'Pinch or scroll to zoom, drag to pan'};
+function pre(){if(LIST.length<2)return;[1,-1].forEach(d=>{const t=LIST[(LI+d+LIST.length)%LIST.length];if(!/d_potP/.test(t.src)){const im=new Image();im.src=t.src}})}
+function show(t){ZI.alt=t.alt;ZI.style.transition='none';ZI.style.display='block';ZB.style.display='none';srcFor(t,u=>{ZI.onload=fit;ZI.src=u;if(ZI.complete&&ZI.naturalWidth)fit()});cnt();pre()}
+function nav(d){if(LIST.length<2||busy)return;busy=true;LI=(LI+d+LIST.length)%LIST.length;const t=LIST[LI];cnt();
+  srcFor(t,u=>{const go=()=>{ZB.onload=null;const[bx,by,bk]=fitOf(ZB),W=innerWidth;ZB.alt=t.alt;
+    ZB.style.transition='none';ZB.style.transform=`translate(${bx+d*W}px,${by}px) scale(${bk})`;ZB.style.display='block';ZB.getBoundingClientRect();
+    ZB.style.transition=EASE;ZI.style.transition=EASE;ZB.style.transform=`translate(${bx}px,${by}px) scale(${bk})`;ZI.style.transform=`translate(${x-d*W}px,${y}px) scale(${s})`;
+    setTimeout(()=>{ZI.style.transition='none';ZI.style.display='none';const tmp=ZI;ZI=ZB;ZB=tmp;ZI.style.transition='none';x=bx;y=by;s=bk;FS=s;ap();busy=false;pre()},400)};
+   ZB.onload=go;ZB.src=u;if(ZB.complete&&ZB.naturalWidth)go()})}
+function snap(){ZI.style.transition=EASE;fit();setTimeout(()=>{if(!busy)ZI.style.transition='none'},400)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-z]');if(!t||Z.contains(t))return;const gr=t.closest('#rgal,#kgrid,#dgrid');LIST=gr?[...gr.querySelectorAll('[data-z]')]:[t];LI=Math.max(0,LIST.indexOf(t));Z.classList.toggle('multi',LIST.length>1);Z.classList.add('on');show(t)});
 $('#zp').onclick=()=>nav(-1);$('#zn').onclick=()=>nav(1);
 addEventListener('keydown',e=>{if(!Z.classList.contains('on'))return;if(e.key==='ArrowRight')nav(1);else if(e.key==='ArrowLeft')nav(-1)});
 $('#zx').onclick=()=>Z.classList.remove('on');
 addEventListener('keydown',e=>{if(e.key==='Escape')Z.classList.remove('on')});
 function zoomAt(cx,cy,k){const ns=Math.max(.05,Math.min(8,s*k));x=cx-(cx-x)*ns/s;y=cy-(cy-y)*ns/s;s=ns;ap()}
-Z.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15)},{passive:false});
-Z.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;Z.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);SW=P.size===1?[e.clientX,e.clientY]:null;if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);s0=s}});
-Z.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){x+=e.clientX-o[0];y+=e.clientY-o[1];ap()}else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,(s0*d/d0)/s)}});
-const up=e=>{const one=P.size===1&&P.has(e.pointerId);P.delete(e.pointerId);if(!one||!SW)return;const dx=e.clientX-SW[0],dy=e.clientY-SW[1];SW=null;if(s<=FS*1.05){if(Math.abs(dx)>60&&Math.abs(dx)>1.3*Math.abs(dy)&&LIST.length>1)nav(dx<0?1:-1);else fit()}};Z.addEventListener('pointerup',up);Z.addEventListener('pointercancel',up);
+Z.addEventListener('wheel',e=>{if(busy)return;e.preventDefault();ZI.style.transition='none';zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15)},{passive:false});
+Z.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'||busy)return;Z.setPointerCapture(e.pointerId);ZI.style.transition='none';P.set(e.pointerId,[e.clientX,e.clientY]);SW=P.size===1?[e.clientX,e.clientY,performance.now()]:null;if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);s0=s}});
+Z.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||busy)return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){x+=e.clientX-o[0];if(s>FS*1.05)y+=e.clientY-o[1];ap()}else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,(s0*d/d0)/s)}});
+const up=e=>{const one=P.size===1&&P.has(e.pointerId);P.delete(e.pointerId);if(!one||!SW||busy)return;const dx=e.clientX-SW[0],dy=e.clientY-SW[1],v=Math.abs(dx)/Math.max(1,performance.now()-SW[2]);SW=null;if(s<=FS*1.05){if(LIST.length>1&&Math.abs(dx)>Math.abs(dy)&&(Math.abs(dx)>innerWidth*.18||(Math.abs(dx)>30&&v>.4)))nav(dx<0?1:-1);else snap()}};Z.addEventListener('pointerup',up);Z.addEventListener('pointercancel',up);
 }
 </script>
 <script type="module">
