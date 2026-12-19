@@ -124,6 +124,7 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
 #stage{margin-top:14px}
 #intro{margin-top:-12vw;padding-top:0;z-index:1}@media(min-width:900px){#intro{padding:0 24px 14px;margin-top:-7vw}}
 @media(prefers-reduced-motion:reduce){#tools button,nav.scroll a{transition:none}}
+#ctrl #tools{width:100%;box-sizing:border-box}#tools #rst{margin-left:auto;color:#fff;background:linear-gradient(135deg,rgba(214,86,74,.95),rgba(160,44,38,.9));border-color:rgba(255,190,180,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 16px rgba(176,58,51,.35)}
 .fcred{display:grid;grid-template-columns:1fr;gap:22px;max-width:900px;margin:0 auto 30px;text-align:center}.fcred small{display:block;font:600 10px/1.4 Inter,system-ui,sans-serif;letter-spacing:.18em;opacity:.6;margin-bottom:6px}.fcred p{margin:0;font:500 12.5px/1.6 Inter,system-ui,sans-serif;letter-spacing:.1em}.fname{padding-top:22px;border-top:1px solid rgba(244,241,235,.22);max-width:900px;margin:0 auto}@media(min-width:700px){.fcred{grid-template-columns:1fr 1fr;gap:40px}.fcred>div+div{border-left:1px solid rgba(244,241,235,.22);padding-left:40px}}
 </style>
 </head>
@@ -142,7 +143,7 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
 
 <div id="ctrl">
   <div id="hint">Drag to rotate, pinch to zoom, two fingers to move</div>
-  <div id="tools"><button id="day">Day</button><button id="dusk">Dusk</button><button id="sun" hidden style="display:none">Night</button><button id="shd">Shadows</button></div><div id="sunbar" hidden><div style="display:flex;gap:8px;align-items:center"><label for="hr">Time <b id="hrv">10:30</b></label><input id="dt" type="date" style="margin-left:auto;background:#0006;color:inherit;border:1px solid #fff3;border-radius:8px;padding:2px 6px;font:inherit"></div><input id="hr" type="range" min="5.75" max="18.25" step="0.25" value="10.5"></div>
+  <div id="tools"><button id="day">Day</button><button id="dusk">Dusk</button><button id="sun" hidden style="display:none">Night</button><button id="shd">Shadows</button><button id="rst" aria-label="Reset to the starting view">Reset view</button></div><div id="sunbar" hidden><div style="display:flex;gap:8px;align-items:center"><label for="hr">Time <b id="hrv">10:30</b></label><input id="dt" type="date" style="margin-left:auto;background:#0006;color:inherit;border:1px solid #fff3;border-radius:8px;padding:2px 6px;font:inherit"></div><input id="hr" type="range" min="5.75" max="18.25" step="0.25" value="10.5"></div>
 </div>
 
 
@@ -670,6 +671,9 @@ window.TC.onSelect=(f)=>{
   aim=f.e+2;
 };
 let aim=null;
+const HOME_P=new THREE.Vector3(148.86,15.33,-87.9),HOME_T=new THREE.Vector3(1.06,28.53,1.0);let RZ=null;
+document.getElementById('rst').onclick=()=>{aim=null;if(matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(HOME_P);ctl.target.copy(HOME_T);return}RZ={k:0,p:cam.position.clone(),t:ctl.target.clone()}};
+ctl.addEventListener('start',()=>{RZ=null});
 
 let dusk=false;
 const opq=[];
@@ -707,7 +711,7 @@ function sunAt(){const ds=document.getElementById('dt').value||new Date().toISOS
 function setShadow(on){shadowOn=on;sun.castShadow=on;document.getElementById('shd').textContent=on?'No shadows':'Shadows';document.getElementById('sunbar').hidden=!on;if(on&&night)document.getElementById('sun').click();sunAt()}
 document.getElementById('shd').onclick=()=>setShadow(!shadowOn);setShadow(true);document.getElementById('hr').oninput=sunAt;document.getElementById('dt').oninput=sunAt;
 {const t=new Date(Date.now()+TZ*36e5);document.getElementById('dt').value=t.toISOString().slice(0,10)}sunAt();
-rd.setAnimationLoop(()=>{if(aim!==null){ctl.target.y+=(aim-ctl.target.y)*.12;if(Math.abs(aim-ctl.target.y)<.05)aim=null}ctl.update();camGuard();cam.updateMatrixWorld();const cm=cam.matrixWorld.elements;let mv=false;for(let i=0;i<16;i++)if(Math.abs(cm[i]-lastCam[i])>1e-6){mv=true;break}if(mv){lastCam.set(cm);kick=Math.max(kick,2)}if(LIFE){const tn=performance.now();LIFE.step(Math.min(.1,(tn-(LIFE.t0||tn))/1000));LIFE.t0=tn;kick=Math.max(kick,1)}if(kick>0||night){kick--;WT.value=performance.now()/1000;gtao.enabled=!night;bloom.enabled=night||dusk;composer.render()}});
+rd.setAnimationLoop(()=>{if(RZ){RZ.k=Math.min(1,RZ.k+.035);const e=RZ.k<.5?4*RZ.k**3:1-(-2*RZ.k+2)**3/2;cam.position.lerpVectors(RZ.p,HOME_P,e);ctl.target.lerpVectors(RZ.t,HOME_T,e);if(RZ.k>=1)RZ=null}if(aim!==null){ctl.target.y+=(aim-ctl.target.y)*.12;if(Math.abs(aim-ctl.target.y)<.05)aim=null}ctl.update();camGuard();cam.updateMatrixWorld();const cm=cam.matrixWorld.elements;let mv=false;for(let i=0;i<16;i++)if(Math.abs(cm[i]-lastCam[i])>1e-6){mv=true;break}if(mv){lastCam.set(cm);kick=Math.max(kick,2)}if(LIFE){const tn=performance.now();LIFE.step(Math.min(.1,(tn-(LIFE.t0||tn))/1000));LIFE.t0=tn;kick=Math.max(kick,1)}if(kick>0||night){kick--;WT.value=performance.now()/1000;gtao.enabled=!night;bloom.enabled=night||dusk;composer.render()}});
 let kick=120;
 
 const lastCam=new Float64Array(16);['pointerdown','pointermove','wheel','input','click','keydown'].forEach(t=>addEventListener(t,()=>{kick=Math.max(kick,40)},{passive:true}));setInterval(()=>{kick=Math.max(kick,1)},700);
