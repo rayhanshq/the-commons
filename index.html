@@ -196,7 +196,7 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
 
 <footer><div class="fcred"><div><small>Subject</small><p>AR4090<br>Architectural Design Studio V<br>Semester VII · 2026/2027</p></div><div><small>Title</small><p>Issue-based mixed-use building design on Riau site<br>Stream: Social, Economic, and Cultural</p></div></div><div class="fname">Muhammad Rayhan Shadiq</div></footer>
 
-<div id="arsheet" hidden role="dialog" aria-label="Augmented reality"><div class="arbox"><div class="arhead"><b>Augmented reality</b><button id="arx" type="button">Close</button></div><div id="mvwrap"><div id="mvload">Loading AR model…</div></div><p id="arnote">Place a 1:200 scale model of The Commons on a table or floor around you.</p><button id="arphoto" type="button">Take a photo with The Commons</button><p class="arsmall">The photo mode puts the 3D model over your camera and adds The Commons title, so you can save the picture.</p></div></div>
+<div id="arsheet" hidden role="dialog" aria-label="Augmented reality"><div class="arbox"><div class="arhead"><b>Augmented reality</b><button id="arx" type="button">Close</button></div><div id="mvwrap"><div id="mvload">Loading AR model…</div></div><p id="arnote">Tap Place in your space, then point your phone at a table or the floor to set down a 1:200 model of The Commons. Walk around it, pinch to resize, and use the shutter button in the AR view to take a photo.</p></div></div>
 <div id="zoom" role="dialog" aria-label="Enlarged image"><button class="x" id="zx">Close</button><button class="zn" id="zp" aria-label="Previous image">&#8249;</button><button class="zn" id="zn" aria-label="Next image">&#8250;</button><img id="zi" alt=""><img id="zi2" alt="" style="display:none"><div class="zt">Pinch or scroll to zoom, drag to pan</div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -713,7 +713,7 @@ function resetView(){const p0=cam.position.clone(),t0=ctl.target.clone();RZ=null
   rd.setAnimationLoop(LOOP);kick=120}
 document.getElementById('rst').onclick=resetView;
 // ---- augmented reality ----
-let PH=null,MV=null;const AR_SRC='models/ar.glb',MV_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+let PH=null,MV=null;const AR_SRC='models/ar2.glb',MV_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
 const arS=document.getElementById('arsheet');
 function arOpen(){arS.hidden=false;if(MV)return;import(MV_URL).then(()=>{const w=document.getElementById('mvwrap'),m=document.createElement('model-viewer');
   m.setAttribute('src',AR_SRC);m.setAttribute('alt','The Commons, 1:200 scale model');m.setAttribute('ar','');m.setAttribute('ar-modes','webxr scene-viewer quick-look');m.setAttribute('ar-scale','fixed');m.setAttribute('ar-placement','floor');
@@ -736,7 +736,7 @@ async function photoMode(on){const st=document.getElementById('stage');
     PH={stream,v,hid,bg:sc.background};sc.background=null;rd.setClearColor(0x000000,0);st.classList.add('photo');document.getElementById('phui').hidden=false;phT=setInterval(phLive,500);kick=120;
     st.scrollIntoView({behavior:'smooth',block:'center'})}
   else if(!on&&PH){clearInterval(phT);PH.stream.getTracks().forEach(t=>t.stop());PH.v.remove();PH.hid.forEach(o=>o.visible=true);sc.background=PH.bg;PH=null;st.classList.remove('photo');document.getElementById('phui').hidden=true;kick=120}}
-document.getElementById('arphoto').onclick=()=>{arS.hidden=true;photoMode(true)};
+
 document.getElementById('phdone').onclick=()=>photoMode(false);
 function spaced(g,t,x,y,sp){for(const ch of t){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp}}
 function phShoot(){if(!PH)return;const v=PH.v,el=rd.domElement,W=el.clientWidth,H=el.clientHeight,dpr=Math.min(devicePixelRatio||1,2.5),c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');
