@@ -713,7 +713,7 @@ function resetView(){const p0=cam.position.clone(),t0=ctl.target.clone();RZ=null
   rd.setAnimationLoop(LOOP);kick=120}
 document.getElementById('rst').onclick=resetView;
 // ---- augmented reality ----
-let PH=null,MV=null;const AR_SRC='models/ar3.glb',MV_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+let PH=null,MV=null;const AR_SRC='models/ar4.glb',MV_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
 const arS=document.getElementById('arsheet');
 function arOpen(){arS.hidden=false;if(MV)return;import(MV_URL).then(()=>{const w=document.getElementById('mvwrap'),m=document.createElement('model-viewer');
   m.setAttribute('src',AR_SRC);m.setAttribute('alt','The Commons, 1:200 scale model');m.setAttribute('ar','');m.setAttribute('ar-modes','webxr scene-viewer quick-look');m.setAttribute('ar-scale','auto');m.setAttribute('ar-placement','floor');
