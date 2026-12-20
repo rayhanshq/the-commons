@@ -196,7 +196,7 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
 
 <footer><div class="fcred"><div><small>Subject</small><p>AR4090<br>Architectural Design Studio V<br>Semester VII · 2026/2027</p></div><div><small>Title</small><p>Issue-based mixed-use building design on Riau site<br>Stream: Social, Economic, and Cultural</p></div></div><div class="fname">Muhammad Rayhan Shadiq</div></footer>
 
-<div id="arsheet" hidden role="dialog" aria-label="Augmented reality"><div class="arbox"><div class="arhead"><b>Augmented reality</b><button id="arx" type="button">Close</button></div><div id="mvwrap"><div id="mvload">Loading AR model…</div></div><p id="arnote">Tap Place in your space, then point your phone at a table or the floor to set down a 1:200 model of The Commons. Walk around it, pinch to resize, and use the shutter button in the AR view to take a photo.</p></div></div>
+<div id="arsheet" hidden role="dialog" aria-label="Augmented reality"><div class="arbox"><div class="arhead"><b>Augmented reality</b><button id="arx" type="button">Close</button></div><div id="mvwrap"><div id="mvload">Loading AR model…</div></div><p id="arnote">Tap Place in your space, then point your phone at a table or the floor to set down a 1:200 model of The Commons. Walk around it, pinch with two fingers to make it bigger or smaller, and use the shutter button in the AR view to take a photo.</p></div></div>
 <div id="zoom" role="dialog" aria-label="Enlarged image"><button class="x" id="zx">Close</button><button class="zn" id="zp" aria-label="Previous image">&#8249;</button><button class="zn" id="zn" aria-label="Next image">&#8250;</button><img id="zi" alt=""><img id="zi2" alt="" style="display:none"><div class="zt">Pinch or scroll to zoom, drag to pan</div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -713,10 +713,10 @@ function resetView(){const p0=cam.position.clone(),t0=ctl.target.clone();RZ=null
   rd.setAnimationLoop(LOOP);kick=120}
 document.getElementById('rst').onclick=resetView;
 // ---- augmented reality ----
-let PH=null,MV=null;const AR_SRC='models/ar2.glb',MV_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+let PH=null,MV=null;const AR_SRC='models/ar3.glb',MV_URL='https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
 const arS=document.getElementById('arsheet');
 function arOpen(){arS.hidden=false;if(MV)return;import(MV_URL).then(()=>{const w=document.getElementById('mvwrap'),m=document.createElement('model-viewer');
-  m.setAttribute('src',AR_SRC);m.setAttribute('alt','The Commons, 1:200 scale model');m.setAttribute('ar','');m.setAttribute('ar-modes','webxr scene-viewer quick-look');m.setAttribute('ar-scale','fixed');m.setAttribute('ar-placement','floor');
+  m.setAttribute('src',AR_SRC);m.setAttribute('alt','The Commons, 1:200 scale model');m.setAttribute('ar','');m.setAttribute('ar-modes','webxr scene-viewer quick-look');m.setAttribute('ar-scale','auto');m.setAttribute('ar-placement','floor');
   m.setAttribute('camera-controls','');m.setAttribute('touch-action','pan-y');m.setAttribute('shadow-intensity','1');m.setAttribute('exposure','1.05');m.setAttribute('environment-image','neutral');m.setAttribute('camera-orbit','-35deg 72deg auto');
   const b=document.createElement('button');b.id='arplace';b.slot='ar-button';b.type='button';b.textContent='Place in your space';m.appendChild(b);
   m.addEventListener('load',()=>{const l=document.getElementById('mvload');if(l)l.remove();if(!m.canActivateAR)document.getElementById('arnote').textContent='Placing the model in your room works on a phone or tablet. On this device you can still turn the model and take a photo with The Commons.'});
