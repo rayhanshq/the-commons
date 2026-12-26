@@ -146,11 +146,12 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
 
 #ctrl #tools{width:100%;box-sizing:border-box}#ctrl #tools{gap:5px}#ctrl #tools button{padding:6px 11px;font-size:12px;min-height:32px}#tools #rst svg{width:13px;height:13px;vertical-align:-2px;margin-right:6px;transition:transform .3s}#tools #rst.busy svg{animation:rsp .9s cubic-bezier(.4,0,.2,1) infinite}@keyframes rsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#tools #rst.busy svg{animation:none}}#tools #rst{margin-left:auto;color:#fff;background:linear-gradient(135deg,rgba(214,86,74,.95),rgba(160,44,38,.9));border-color:rgba(255,190,180,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 6px 16px rgba(176,58,51,.35)}
 .fcred{display:grid;grid-template-columns:1fr;gap:22px;max-width:900px;margin:0 auto 30px;text-align:center}.fcred small{display:block;font:600 10px/1.4 Inter,system-ui,sans-serif;letter-spacing:.18em;opacity:.6;margin-bottom:6px}.fcred p{margin:0;font:500 12.5px/1.6 Inter,system-ui,sans-serif;letter-spacing:.1em}.fname{padding-top:22px;border-top:1px solid rgba(244,241,235,.22);max-width:900px;margin:0 auto}@media(min-width:700px){.fcred{grid-template-columns:1fr 1fr;gap:40px}.fcred>div+div{border-left:1px solid rgba(244,241,235,.22);padding-left:40px}}
+.pst{margin:0 auto;max-width:560px}.pst img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:zoom-in;box-shadow:0 10px 30px rgba(0,0,0,.08)}
 </style>
 </head>
 <body>
 <div id="topbar"><header><b>The Commons</b><span>Jl. L.L.R.E. Martadinata 125, Cihapit, Bandung</span></header>
-<nav class="scroll"><a href="#stage">3D model</a><a href="#galeri">Renders</a><a href="#material">Materials</a><a href="#gambar">Sheets</a><a href="#data">Project data</a></nav></div>
+<nav class="scroll"><a href="#stage">3D model</a><a href="#galeri">Renders</a><a href="#material">Materials</a><a href="#gambar">Sheets</a><a href="#poster">Poster</a><a href="#data">Project data</a></nav></div>
 
 <section id="hero"><img src="img/d_cover.webp?v=3" alt="The Commons, dusk perspective" data-z></section>
 <div id="intro"><p>The Commons is a mixed-use development integrating an upscale hotel, serviced apartments, and creative retail. Its north-facing tower serves as the primary revenue anchor, freeing the porous podium as an inviting public realm that bridges both streets and enriches the Cihapit ecosystem without displacing local businesses.</p><div class="ihead"><b>3D model</b><span>Drag to rotate, pinch to zoom</span></div></div>
@@ -186,6 +187,12 @@ section{border-bottom:1px solid rgba(255,255,255,.6)}
   <h2>Design sheets</h2>
   <p class="lead">Selected sheets from the full presentation set, covering the concept, site plan, sections, elevations, structure and plumbing systems. Tap a sheet to open it, then swipe to see the next one.</p>
   <div class="grid" id="dgrid"></div>
+</section>
+
+<section id="poster">
+  <h2>Poster</h2>
+  <p class="lead">The A1 exhibition poster that sums up the whole project on one sheet. Tap it to open the full size version, then pinch to read the details.</p>
+  <figure class="pst"><img loading="lazy" src="img/poster.webp?v=1" width="900" height="1274" alt="A1 poster of The Commons" data-z data-hd="img/hd/poster.webp?v=1"></figure>
 </section>
 
 <section id="data">
